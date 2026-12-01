@@ -44,7 +44,11 @@ runs:
 
         print(f'New version numbers: "{os.environ['NEW_OTP_VERSION']}", "{os.environ['NEW_ELIXIR_VERSION']}"')
         otp_version = re.match(r'OTP-([0-9.]+)$', os.environ['NEW_OTP_VERSION']).group(1)
-        elixir_version = re.match(r'v([0-9.]+)-otp', os.environ['NEW_ELIXIR_VERSION']).group(1)
+        # Require a full x.y.z version: setup-beam may pick a branch build like "v1.21-otp-29"
+        elixir_match = re.match(r'v([0-9]+\.[0-9]+\.[0-9]+)-otp', os.environ['NEW_ELIXIR_VERSION'])
+        if not elixir_match:
+            raise SystemExit(f"Elixir version {os.environ['NEW_ELIXIR_VERSION']!r} is not a release version")
+        elixir_version = elixir_match.group(1)
 
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             f.write(f'otp_version={otp_version}\nelixir_version={elixir_version}\n')
